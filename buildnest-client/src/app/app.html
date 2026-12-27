@@ -1,0 +1,41 @@
+<header><strong>BuildNest</strong><button (click)="edit()">Add project</button></header>
+<main>
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (editing(); as p) {
+    <form #f="ngForm" (ngSubmit)="save(p)">
+      <label>Project name <input name="name" [(ngModel)]="p.name" required /></label>
+      <label>Client name <input name="client" [(ngModel)]="p.client" required /></label>
+      <label>Phone <input name="phone" [(ngModel)]="p.phone" /></label>
+      <label>Category <select name="category" [(ngModel)]="p.category">
+        @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+      </select></label>
+      <label>Status <select name="status" [(ngModel)]="p.status">
+        @for (s of statuses(); track s) { <option [value]="s">{{ s }}</option> }
+      </select></label>
+      <label>Quoted (₹) <input type="number" min="0" name="amount" [(ngModel)]="p.amount" required /></label>
+      <label>Received (₹) <input type="number" min="0" name="received" [(ngModel)]="p.received" required /></label>
+      <label>Notes <textarea name="notes" [(ngModel)]="p.notes"></textarea></label>
+      <button [disabled]="f.invalid">Save project</button>
+      <button type="button" (click)="editing.set(null)">Cancel</button>
+    </form>
+  } @else {
+    <nav>
+      <button [class.on]="!filter()" (click)="filter.set('')">All</button>
+      @for (c of categories(); track c) {
+        <button [class.on]="filter() === c" (click)="filter.set(c)">{{ c }}</button>
+      }
+    </nav>
+    <p>Quoted ₹{{ quoted() | number }}. Balance to collect ₹{{ balance() | number }}.</p>
+    <div class="scroll"><table>
+      <tr><th>Project</th><th>Client</th><th>Category</th><th>Status</th><th>Balance</th></tr>
+      @for (p of shown(); track p.id) {
+        <tr>
+          <td><button (click)="edit(p)">{{ p.name }}</button></td>
+          <td>{{ p.client }}<br />{{ p.phone }}</td>
+          <td>{{ p.category }}</td><td>{{ p.status }}</td>
+          <td>₹{{ p.amount - p.received | number }}</td>
+        </tr>
+      } @empty { <tr><td colspan="5">No projects yet. Use “Add project”.</td></tr> }
+    </table></div>
+  }
+</main>
