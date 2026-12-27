@@ -1,15 +1,16 @@
 using BuildNest.Api;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
 builder.Services.AddSingleton<ProjectStore>();
-builder.Services.AddValidation();
-var app = builder.Build();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-app.MapGet("/api/options", () => new { Project.Categories, Project.Statuses });
-app.MapGet("/api/projects", (ProjectStore store) => store.All());
-app.MapPost("/api/projects", (Project project, ProjectStore store) =>
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
 {
-    store.Save(project);
-    return Results.Ok(project);
-});
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+app.MapControllers();
 app.Run();
